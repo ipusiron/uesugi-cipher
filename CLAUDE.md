@@ -27,6 +27,7 @@ Day012の字変四十八方式を体験する静的Webツールです。vanilla 
 | 名前 | 戻り値・役割 |
 |---|---|
 | IROHA / STANDARD_KEY / MAX_INPUT | 48文字 / 1234567 / 10000 |
+| MAX_CIPHER_INPUT | 復号入力の上限40000（MAX_INPUT × 4） |
 | positionOf(char) | 1始まりの{col, row}、未収録はnull |
 | charAt(col, row) | 文字、空きは空文字、範囲外はnull |
 | buildGrid() | 左から右の7×7配列 |
@@ -34,13 +35,15 @@ Day012の字変四十八方式を体験する静的Webツールです。vanilla 
 | normalizeKey(text) | NFKC・清音化・空白除去後の鍵 |
 | validateKey(key) | nullまたはlength / duplicate / charset |
 | keyKind(key) | numeric / kana、不正な鍵はRangeError |
-| validateInput(text) | nullまたはempty / too-long（コードポイントで計数） |
+| validateInput(text, mode = 'encrypt') | nullまたはempty / too-long / normalized-too-long（コードポイントで計数） |
 | encrypt(text, options) | {text, conversions, removedSpaces, used, unknown} |
 | decrypt(text, options) | {text, used, issues}、両数字表記を受理 |
 | summarizeConversions(list) | {from, to, count}の配列 |
 | shuffleKey(randomInt) | 渡された乱数関数を使うFisher–Yatesの並べ替え |
 
 encryptのoptionsはnotation・colKey・rowKey、decryptはcolKey・rowKeyです。鍵の不正・種類の混在はRangeErrorになります。画面側で先に検証します。復号の不正トークンでは例外を出さず、issuesでrange・empty・passthroughを通知します。
+
+画面はvalidateInputにencrypt/decryptを渡してから処理します。暗号化は元入力・normalizePlain後の両方を10000文字以内に制限します。復号は元入力40000文字以内です。最長のアラビア数字の生成結果が39999文字になるため、受理した平文の出力は全表記・全鍵で復号側が受理できます。上限超過では切り捨てず、結果を空にして通知します。
 
 NFKC後のカタカナ・濁点・半濁点・小書きは清音にし、長音と行内の空白を取り除きます。改行は保持します。未収録文字は1コードポイント＝1トークンでそのまま出します。元の濁点・空白などは復元できません。
 

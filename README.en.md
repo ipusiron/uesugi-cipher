@@ -63,7 +63,11 @@ Classical Japanese had 48 kana; modern Japanese writes voiced sounds with extra 
 
 Changing the numeral setting or the key re-runs the cipher automatically, as long as there is input and the key is valid. Changing only the direction clears the previous result and the highlights.
 
-Spaces in the plaintext are dropped, because a space cannot be told apart from the separator between coordinates. Line breaks are kept. The input holds at most 10,000 code points.
+Spaces in the plaintext are dropped, because a space cannot be told apart from the separator between coordinates. Line breaks are kept.
+
+Encryption accepts up to 10,000 characters in both the original input and the normalized plaintext. For example, `㌖` expands to `きろめとる`, so 2,000 copies reach the normalized limit. Decryption accepts up to 40,000 characters. All limits count Unicode code points; an input over the limit is rejected with a notice, without truncation.
+
+With Arabic numerals, each plaintext character becomes three coordinate characters plus a separator, producing at most 39,999 ciphertext characters from 10,000 plaintext characters. You can decrypt this result using “Send the result to the input”. Results using kanji numerals or kana keys are accepted under the same decryption limit.
 
 Decryption accepts either numeral system, in half or full width. Kanji numerals work without separators too, as in `五七六三六六六四`. The empty cell (`7-7`) and out-of-range coordinates come out as `?`, and a token that cannot be read as a coordinate is passed through untouched, with a notice.
 

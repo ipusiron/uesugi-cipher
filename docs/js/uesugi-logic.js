@@ -3,6 +3,8 @@
 const IROHA = 'いろはにほへとちりぬるをわかよたれそつねならむうゐのおくやまけふこえてあさきゆめみしゑひもせすん';
 const STANDARD_KEY = '1234567';
 const MAX_INPUT = 10000;
+// 最長の座標はアラビア数字3文字＋区切り1文字。全表記で生成結果を復号できる上限。
+const MAX_CIPHER_INPUT = MAX_INPUT * 4;
 const KANJI = '一二三四五六七';
 
 // 文字変換辞書（濁点・半濁点・促音を清音に変換）
@@ -100,10 +102,16 @@ function keysOf(options = {}) {
   return { colKey: Array.from(colKey), rowKey: Array.from(rowKey), kind };
 }
 
-function validateInput(text) {
+function validateInput(text, mode = 'encrypt') {
   const value = String(text ?? '');
   if (!value.trim()) return 'empty';
-  return Array.from(value).length > MAX_INPUT ? 'too-long' : null;
+  const limit = mode === 'decrypt' ? MAX_CIPHER_INPUT : MAX_INPUT;
+  if (Array.from(value).length > limit) return 'too-long';
+  // NFKCで1文字が複数文字へ展開される場合も、暗号化する平文の長さを制限する。
+  if (mode !== 'decrypt' && Array.from(normalizePlain(value).text).length > MAX_INPUT) {
+    return 'normalized-too-long';
+  }
+  return null;
 }
 
 function encrypt(text, options = {}) {
@@ -204,7 +212,7 @@ function shuffleKey(randomInt) {
 }
 
 const UesugiLogic = {
-  IROHA, STANDARD_KEY, MAX_INPUT, positionOf, charAt, buildGrid, normalizePlain, normalizeKey,
+  IROHA, STANDARD_KEY, MAX_INPUT, MAX_CIPHER_INPUT, positionOf, charAt, buildGrid, normalizePlain, normalizeKey,
   validateKey, keyKind, validateInput, encrypt, decrypt, summarizeConversions, shuffleKey
 };
 globalThis.UesugiLogic = UesugiLogic;
