@@ -13,7 +13,7 @@ const I18n = (() => {
     'work.aria': '暗号の入力と結果',
 
     'input.label': '入力:',
-    'input.hint': '空白は省き、改行は残します。入力は10,000文字までです。',
+    'input.hint': '暗号化は入力・文字変換後とも10,000文字まで、復号は40,000文字までです。空白は省き、改行は残します。',
     'input.placeholderEncrypt': '例: てきみゆ（濁点・カタカナは清音のひらがなに自動変換します）',
     'input.placeholderDecrypt': '例: 5-7 6-3 6-6 6-4　または　五七　六三　六六　六四',
 
@@ -62,6 +62,7 @@ const I18n = (() => {
     'msg.keyInvalid': '鍵を確認してください。欄の下に修正点を表示しています。',
     'msg.inputEmpty': '⚠️ 入力が空です。テキストを入力してください。',
     'msg.inputTooLong': '入力は{max}文字までです（いま{count}文字）',
+    'msg.normalizedTooLong': '文字変換後の平文は{max}文字までです（変換後{count}文字）。入力を短くしてください。',
     'msg.conversions': '🔄 文字変換: {list}',
     'msg.removedSpaces': '省いた空白: {count}個',
     'msg.unknown': '暗号化できないため、そのまま出力: {list}',
@@ -99,7 +100,8 @@ const I18n = (() => {
     'work.aria': 'Cipher input and result',
 
     'input.label': 'Input:',
-    'input.hint': 'Spaces are dropped, line breaks are kept. Up to 10,000 characters.',
+    'input.hint': 'Encrypt: up to 10,000 characters both before and after normalization. '
+      + 'Decrypt: up to 40,000. Spaces are dropped; line breaks are kept.',
     'input.placeholderEncrypt':
       'e.g. てきみゆ (voiced kana and katakana become plain hiragana automatically)',
     'input.placeholderDecrypt': 'e.g. 5-7 6-3 6-6 6-4, or 五七　六三　六六　六四',
@@ -152,6 +154,7 @@ const I18n = (() => {
     'msg.keyInvalid': 'Check the key. What to fix is shown under each field.',
     'msg.inputEmpty': '⚠️ The input is empty. Type some text first.',
     'msg.inputTooLong': 'The input can hold {max} characters at most (it has {count}).',
+    'msg.normalizedTooLong': 'After normalization, the plaintext can hold at most {max} characters (it has {count}). Shorten the input.',
     'msg.conversions': '🔄 Converted characters: {list}',
     'msg.removedSpaces': 'Spaces dropped: {count}',
     'msg.unknown': 'Cannot be encrypted, so left as they are: {list}',

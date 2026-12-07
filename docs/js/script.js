@@ -180,11 +180,14 @@ function runCipher() {
   }
   const mode = selected('mode');
   const input = byId('inputText').value;
-  const error = logic.validateInput(input);
+  const error = logic.validateInput(input, mode);
   if (error) {
+    const limit = mode === 'decrypt' ? logic.MAX_CIPHER_INPUT : logic.MAX_INPUT;
+    const normalized = error === 'normalized-too-long';
     notify(error === 'empty' ? { key: 'msg.inputEmpty' } : {
-      key: 'msg.inputTooLong',
-      values: { max: logic.MAX_INPUT.toLocaleString('en-US'), count: Array.from(input).length }
+      key: normalized ? 'msg.normalizedTooLong' : 'msg.inputTooLong',
+      values: { max: limit.toLocaleString('en-US'),
+        count: Array.from(normalized ? logic.normalizePlain(input).text : input).length }
     }, 'warning');
     return;
   }

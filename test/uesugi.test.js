@@ -107,3 +107,60 @@ test('入力上限・コードポイント・不正な復号入力は例外な�
     assert.doesNotThrow(() => L.decrypt(input));
   }
 });
+
+const ROUNDTRIP_OPTIONS = [
+  { notation: 'arabic' }, { notation: 'kanji' },
+  { colKey: 'みかさのやまに', rowKey: 'いてしつきかも' }
+];
+
+test('暗号化で10,000文字を超えた結果も復号入力として受理する', () => {
+  for (const [index, options] of ROUNDTRIP_OPTIONS.entries()) {
+    const plain = 'い'.repeat(index === 0 ? 2501 : 3334);
+    const cipher = L.encrypt(plain, options).text;
+    assert.ok(Array.from(cipher).length > 10000);
+    assert.equal(L.validateInput(cipher, 'decrypt'), null);
+    assert.equal(L.decrypt(cipher, options).text, plain);
+  }
+});
+
+test('平文上限でアラビア数字・漢数字・かな鍵が往復できる', () => {
+  for (const options of ROUNDTRIP_OPTIONS) {
+    for (const plain of ['い'.repeat(10000), 'い\n😀A'.repeat(2500)]) {
+      assert.equal(L.validateInput(plain, 'encrypt'), null);
+      const cipher = L.encrypt(plain, options).text;
+      assert.equal(L.validateInput(cipher, 'decrypt'), null);
+      assert.equal(L.decrypt(cipher, options).text, plain);
+    }
+  }
+});
+
+test('平文と暗号文で上限を分け、超過しても切り捨てない', () => {
+  assert.equal(L.MAX_CIPHER_INPUT, 40000);
+  const cipher = '1-1 '.repeat(10000);
+  assert.equal(L.validateInput(cipher, 'decrypt'), null);
+  assert.equal(L.decrypt(cipher).text, 'い'.repeat(10000));
+  assert.equal(L.validateInput(cipher + ' ', 'decrypt'), 'too-long');
+  assert.equal(L.validateInput('😀'.repeat(40000), 'decrypt'), null);
+  assert.equal(L.validateInput('😀'.repeat(40001), 'decrypt'), 'too-long');
+  assert.equal(L.validateInput('い'.repeat(10001), 'encrypt'), 'too-long');
+  assert.equal(L.validateInput('い' + ' '.repeat(10000), 'encrypt'), 'too-long');
+});
+
+test('互換文字の展開後10,000文字は各表記で往復できる', () => {
+  const plain = '㌖'.repeat(2000);
+  const expected = 'きろめとる'.repeat(2000);
+  assert.equal(L.normalizePlain(plain).text, expected);
+  assert.equal(L.validateInput(plain, 'encrypt'), null);
+  for (const options of ROUNDTRIP_OPTIONS) {
+    const cipher = L.encrypt(plain, options).text;
+    assert.equal(L.validateInput(cipher, 'decrypt'), null);
+    assert.equal(L.decrypt(cipher, options).text, expected);
+  }
+});
+
+test('元入力が短くても文字変換後に平文上限を超えれば拒否する', () => {
+  assert.equal(L.validateInput('㌖'.repeat(2001), 'encrypt'), 'normalized-too-long');
+  assert.equal(L.validateInput('㍿'.repeat(2501), 'encrypt'), 'normalized-too-long');
+  assert.equal(L.validateInput('㌖'.repeat(1999) + '😀'.repeat(5), 'encrypt'), null);
+  assert.equal(L.validateInput('㌖'.repeat(2000) + '😀', 'encrypt'), 'normalized-too-long');
+});
